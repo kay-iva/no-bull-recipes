@@ -1,0 +1,61 @@
+{
+  "name": "no-bull-recipes",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "no-bull-recipes",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "images": {
+    "binding": "IMAGE_CODEC"
+  },
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "no-bull-recipes-images"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "SUBMIT_LIMIT",
+      "namespace_id": "1",
+      "simple": {
+        "limit": 3,
+        "period": 60
+      }
+    },
+    {
+      "name": "WRITE_LIMIT",
+      "namespace_id": "2",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "ADMIN_LIMIT",
+      "namespace_id": "3",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "READ_LIMIT",
+      "namespace_id": "4",
+      "simple": {
+        "limit": 240,
+        "period": 60
+      }
+    }
+  ]
+}
