@@ -1,40 +1,138 @@
-# no-bull recipes. — v0.4.1 hotfix
+<div align="center">
 
-Just recipes. No stories, no ads, no nonsense. Plain HTML, CSS and JavaScript; SQLite locally, Cloudflare Workers/D1/R2 in production. Zero runtime dependencies.
+# no-bull recipes.
 
-## Run
+**Just recipes.**
 
-Node.js 22.13+ (24 LTS recommended):
+No stories. No ads. Just good food.
 
-```sh
-npm run dev
-npm test
-```
+`v0.4.1` · `Zero runtime dependencies` · `EN / DE / JA / BG`
 
-Open http://localhost:8787. No install or external accounts needed. The local server binds to loopback only; data is stored in `.data/`. The default local moderation token is `local-admin-change-me`. Never use it in production. To override, set `ADMIN_TOKEN` and optionally `PORT` in `.env`.
+[Features](#features) · [Getting started](#getting-started) · [Deployment](#deployment) · [Documentation](#documentation)
 
-The local voter signing secret is generated automatically in `.data/voter-secret`; `.env` is optional. Startup repairs blank or too-short secret files. This replaces old anonymous cookies, but does not delete recipes or votes. Keep the valid secret when backing up `.data/`.
+</div>
+
+---
+
+## Why?
+
+Finding a recipe shouldn't mean scrolling through someone's life story, closing pop-ups or signing up for an account.
+
+**no-bull recipes.** is a community cookbook built around three simple things: finding something to cook, sharing something worth cooking, and making something with the ingredients you already have.
+
+No accounts. No brand promotions. No unnecessary complexity.
 
 ## Features
 
-- English, German, Japanese and Bulgarian UI and recipe-language filter. Recipe language is required independently of UI language. Volunteer translations are linked to the original and searchable like other recipes. No machine translation, API or translation costs.
-- Light/dark mode with OS preference and remembered override. Doodles and drawings invert; normal photographs do not.
-- Recipe cover defaults to built-in line art. Steps default to no image. Both can use a built-in doodle, your own drawing, a photo or no image.
-- One input per ingredient, tags, multi-select categories, unified search, voting, reports, short note and shareable links. Three equal homepage actions: find, share, and search with ingredients you have. Pantry search accepts comma-separated terms and all (AND) or any (OR) matching.
-- Report-only moderation: all valid new recipes publish immediately, including photos and drawings. Reports place published recipes in the queue without hiding them. Existing pending submissions still require a one-time approval.
-- Direct PNG download (white cookbook card) and Print / Save PDF via the browser print dialog (A4, paginated). Both include images, original/translated content, attribution, tags, categories and note. No HTML download or extra dependencies.
-- Ko-fi support: set `kofi` in `public/config.js` to your own Ko-fi username. The outlined coffee button appears in the header; until configured it is hidden. No payment SDK, no embedded tracking.
+| | |
+| :--- | :--- |
+| **Find** | Search titles, ingredients, tags and recipe content. Filter by language and category. |
+| **Share** | Publish structured recipes with a name, ingredients, instructions and an optional short cooking note. |
+| **Cook with what you have** | Search for multiple ingredients using all (AND) or any (OR) matching. |
+| **Make it yours** | Choose a cover doodle, upload a photo or draw your own illustration. Step images are optional. |
+| **Keep it** | Download a PNG recipe card or print/save as PDF through your browser. |
+| **Translate** | Contribute human-written translations linked to the original. No machine translation. |
+| **Vote & report** | Upvote, downvote and report content without creating an account. |
+| **Switch the lights** | Mobile-first monochrome design with light and dark modes. |
 
-## Upgrade from v0.3.1 or earlier
+Available in **English · Deutsch · 日本語 · Български**. Interface language and recipe language are independent.
 
-Back up `.data/` before copying it into the new project. Local startup applies missing migrations automatically. Migration 0005 adds categories and community translation links. Existing recipes retain their content and votes and remain uncategorized (no invented category assignments). Apply the migration on staging D1 before deploying the Worker. Migrations 0003 and 0004 add Bulgarian, review reasons and covers; existing recipes get a built-in cover, and steps retain existing images. Old unsigned voter cookies are replaced; existing votes stay in the database but users cannot recover their old anonymous voting identity. Existing images are not automatically re-encoded. See SECURITY_AUDIT.md before exposing old data publicly.
+## Getting started
+
+**Requires Node.js 22.13+** (Node.js 24 LTS recommended).
+
+From the repository root:
+
+```sh
+npm run dev
+```
+
+Open **[localhost:8787](http://localhost:8787)**.
+
+No `npm install`, build step or external service accounts needed for local development. The local database, image storage and voting secret are created automatically in `.data/`.
+
+### Commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start the local development server |
+| `npm test` | Run automated regression tests |
+| `npm run cf:dev` | Run the Cloudflare development environment |
+| `npm run cf:migrate` | Apply remote D1 database migrations |
+| `npm run deploy` | Deploy to Cloudflare Workers |
+
+Cloudflare commands use Wrangler via `npx` and require the appropriate configuration. The regular local server does not.
+
+### Local configuration
+
+An optional `.env` file can override the local settings:
+
+```dotenv
+PORT=8787
+ADMIN_TOKEN=local-admin-change-me
+```
+
+Access the moderation dashboard through **Moderation** in the footer. The example token is for local development only. Valid recipes publish immediately; reported items enter the moderator queue without being automatically hidden. Older pending submissions still need a one-time approval.
+
+To enable the **Buy us a coffee** button, set your Ko-fi username in [`public/config.js`](public/config.js):
+
+```js
+export const kofi = 'your-username';
+```
+
+Leave it empty to hide the button. No payment SDK or API key is required.
+
+## Built to stay simple
+
+| Layer | Technology |
+| :--- | :--- |
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Backend | Cloudflare Workers |
+| Database | SQLite locally · Cloudflare D1 in production |
+| Images | Local filesystem · private Cloudflare R2 + Images in production |
+| Testing | Native Node.js test runner |
+| Runtime dependencies | **0** |
+
+One codebase. No frontend framework, ORM or build pipeline.
+
+```text
+public/          Interface, styles, translations and image/export tools
+src/             Worker API, security helpers and local server
+migrations/      SQL database schema and upgrades
+tests/           Automated regression tests
+wrangler.jsonc   Cloudflare bindings and deployment configuration
+```
+
+## Deployment
+
+Cloudflare Workers hosts both the frontend and API. Production requires D1, private R2, Images, rate-limit bindings and independently generated `ADMIN_TOKEN` and `VOTER_SECRET` secrets.
+
+Follow the [deployment guide](DEPLOYMENT.md) to provision resources, replace the placeholder database ID, apply all five migrations and configure secrets. Start with a protected staging environment before opening public access.
+
+**Current status:** feature-complete MVP, preparing for private staging. Automated regression tests have passed; real Cloudflare integrations, browser/device behaviour and export verification remain launch gates. See the [pre-deployment checklist](PRE_DEPLOYMENT.md) and [security audit](SECURITY_AUDIT.md).
+
+Never expose the local development server publicly or commit `.env`, `.dev.vars` or `.data/`.
+
+### Upgrading an existing installation
+
+Back up `.data/` and preserve your customised `public/config.js` before replacing the source files. Local startup applies missing migrations automatically. Apply remote migrations before deploying an upgraded Worker.
+
+Existing recipes, votes and images are preserved; older recipes remain uncategorised. Legacy images are not automatically re-encoded. Keep the existing valid `.data/voter-secret` to preserve signed voting identities. If the file is missing or invalid, startup regenerates it, invalidating old cookies without deleting stored votes. Old unsigned cookies cannot be migrated safely.
 
 ## Documentation
 
-- ARCHITECTURE.md — design, API and data model
-- SECURITY_AUDIT.md — threat review, tests and remaining risks
-- DEPLOYMENT.md — Cloudflare setup
-- PRE_DEPLOYMENT.md — launch gates
-- CHANGELOG.md — changes
+| Document | Contents |
+| :--- | :--- |
+| [Architecture](ARCHITECTURE.md) | Data model, API and technical decisions |
+| [Deployment](DEPLOYMENT.md) | Cloudflare setup and staging checks |
+| [Security audit](SECURITY_AUDIT.md) | Implemented controls, test coverage and remaining risks |
+| [Pre-deployment checklist](PRE_DEPLOYMENT.md) | Requirements before public launch |
+| [Changelog](CHANGELOG.md) | Version history and improvements |
 
-The project runs locally, but production integration and real-browser/device verification remain launch gates. Do not deploy the local adapter publicly.
+---
+
+<div align="center">
+
+**Made for cooking, not scrolling.**
+
+</div>
