@@ -11,6 +11,7 @@
     {
       "binding": "DB",
       "database_name": "no-bull-recipes",
+      "database_id": "a7ab5ec6-e0cf-4f6e-ba0d-10980b9053a3",
       "migrations_dir": "migrations"
     }
   ],
